@@ -37,7 +37,15 @@ This project utilizes the Gemini API to create a file search system that allows 
    ```
 
 ## Usage
-Run the main application:
+
+- Create a virtual environment (optional but recommended):
+```bash
+python -m venv .venv
+source .venv/bin/activate  
+# On Windows use `.venv\Scripts\activate`
+```
+
+- Run the main application:
 ```bash
 python main.py
 ```

@@ -47,7 +47,15 @@ def upload_document_to_store(client: genai.Client, store_name: str, file_path: s
         operation = client.file_search_stores.upload_to_file_search_store(
             file_search_store_name=store_name,
             file=file_path,
-            config={'display_name': os.path.basename(file_path)}
+            config={
+                    'display_name': os.path.basename(file_path),
+                    'chunking_config': {
+                        'white_space_config': {
+                            'max_tokens_per_chunk': 256,
+                            'max_overlap_tokens': 20
+                        }
+                    }
+                    }
         )
         
         # Wait until the document is indexed
@@ -82,7 +90,7 @@ def query_rag_system(client: genai.Client, store_name: str, question: str):
     )
     
     print("\n" + "="*50)
-    print("✨ Model Response (Grounded)")
+    print("✨ Model Response")
     print("="*50)
     print(response.text)
     print("="*50)
@@ -99,7 +107,7 @@ def main():
         print('Type "Exit" to quit.')
         while True:
             question = input("Enter your question: ").strip()
-            if question.lower() == "wxit":
+            if question.lower() == "exit":
                 print("Goodbye.")
                 break
             if not question:
@@ -109,14 +117,7 @@ def main():
 
     except Exception as err:
         print(f"\nAn error occurred during the main process: {err}")
-    finally:
-        if store:
-            print(f"\nDeleting File Search Store: {store.name}")
-            try:
-                client.file_search_stores.delete(name=store.name, force=True)
-                print("Cleanup successful.")
-            except Exception as e:
-                print(f"Error during cleanup (Store might still exist): {e}")
+
 
 if __name__ == "__main__":
     main()
